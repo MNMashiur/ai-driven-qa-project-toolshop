@@ -1,0 +1,56 @@
+const { test, expect } = require('../../src/fixtures/testFixtures');
+
+test.describe('API: Authentication & User Management', () => {
+  test('TC-AUTH-016 @P1 FR-AUTH-04: Login returns Bearer JWT token', async ({ apiClient }) => {
+    const email = process.env.TEST_USER_EMAIL;
+    const password = process.env.TEST_USER_PASSWORD;
+
+    const res = await apiClient.login(email, password);
+    expect(res.status()).toBe(200);
+
+    const body = await res.json();
+    expect(body.token_type).toBe('Bearer');
+    expect(typeof body.access_token).toBe('string');
+    expect(body.access_token.length).toBeGreaterThan(20);
+    expect(body.expires_in).toBe(120);
+  });
+
+  test('TC-AUTH-017 @P1 FR-AUTH-05: Login rejects wrong password with 401', async ({ apiClient }) => {
+    const email = process.env.TEST_USER_EMAIL;
+    const res = await apiClient.login(email, 'WrongPassword123!');
+    expect(res.status()).toBe(401);
+  });
+
+  test('TC-AUTH-021 @P1 FR-AUTH-08: Authenticated user can fetch /users/me', async ({ apiClient }) => {
+    const loginRes = await apiClient.login(process.env.TEST_USER_EMAIL, process.env.TEST_USER_PASSWORD);
+    const { access_token } = await loginRes.json();
+
+    const meRes = await apiClient.getMe(access_token);
+    expect(meRes.status()).toBe(200);
+
+    const profile = await meRes.json();
+    expect(profile.email).toBe(process.env.TEST_USER_EMAIL);
+  });
+
+  test('TC-AUTH-022 @P1 FR-AUTH-08: Unauthenticated /users/me returns 401', async ({ request }) => {
+    const baseUrl = process.env.API_BASE_URL || 'https://api.practicesoftwaretesting.com';
+    const res = await request.get(`${baseUrl}/users/me`);
+    expect(res.status()).toBe(401);
+  });
+
+  test('TC-AUTH-003 @P1 FR-AUTH-03: Register rejects empty payload with 422', async ({ apiClient }) => {
+    const res = await apiClient.register({});
+    expect(res.status()).toBe(422);
+  });
+
+  test('TC-AUTH-023 @P1 FR-AUTH-09: Logout invalidates JWT token', async ({ apiClient }) => {
+    const loginRes = await apiClient.login(process.env.TEST_USER_EMAIL, process.env.TEST_USER_PASSWORD);
+    const { access_token } = await loginRes.json();
+
+    const logoutRes = await apiClient.logout(access_token);
+    expect(logoutRes.status()).toBe(200);
+
+    const meAfterLogout = await apiClient.getMe(access_token);
+    expect(meAfterLogout.status()).toBe(401);
+  });
+});

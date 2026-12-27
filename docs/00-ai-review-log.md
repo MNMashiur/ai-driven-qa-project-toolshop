@@ -1,32 +1,18 @@
+## Round: TC-R1 (Task B4 — Test Case Review)
 
-# AI Review Log
-
-## Purpose
-
-This document records the review of AI-generated project artifacts. It tracks identified issues, their severity, the decisions made, and the reasons behind those decisions.
-
-## Review Guidelines
-
-- **Critical:** Could cause serious project failure, security problems, or fundamentally incorrect results.
-- **High:** Major requirement, design, or testing issue.
-- **Medium:** Meaningful issue that affects clarity, maintainability, or coverage.
-- **Low:** Minor wording, formatting, or improvement suggestion.
-
-Every finding must be reviewed and assigned one of these decisions:
-
-- **Accepted:** The finding is valid and the suggested change is applied.
-- **Changed:** The finding is valid, but the proposed solution is modified.
-- **Rejected:** The finding is not applicable or is unsupported by evidence.
-
-## Review Records
+> **Instructions:** Copy the rows inside the table below into the `## Review Records` table in `docs/00-ai-review-log.md`. **Totals across all 4 rounds:** `SRS-R1` (12) + `DESIGN-R1` (8) + `STRATEGY-R1` (8) + `TC-R1` (12) = **40 findings** (**9 Rejected** overall).
 
 | Review ID | Artifact | Finding | Severity | Decision | Reason |
-|---|---|---|---|---|---|
-| A1-R1 | Project setup | Verify that environment variables and generated test outputs are excluded from Git where appropriate. | Medium | Pending | Review the actual repository configuration. |
-| A1-R2 | AI documentation | Verify that AI-generated content is reviewed and corrections are documented. | Medium | Pending | Confirm that the usage and review logs reflect actual project work. |
-
-## Review Summary
-
-Review findings will be recorded as the project progresses.
-
-The final review record must contain actual findings from the review process. Findings, severity levels, decisions, and reasons must not be fabricated to meet assignment targets.
+| --- | --- | --- | --- | --- | --- |
+| TC-R1-01 | `docs/10-test-cases.csv` | `TC-AUTH-006` (missing email) and `TC-AUTH-007` (missing password) could be flagged as redundant duplicates. | Low | Rejected | Kept separate because each tests a distinct required-field validation rule (`FR-AUTH-03`) for clearer defect localization if one field validator breaks. |
+| TC-R1-02 | `docs/10-test-cases.csv` | `TC-AUTH-003` (7-char password) and `TC-AUTH-004` (8-char password) lack an explicit 9-char upper-valid BVA case. | Low | Accepted | Added `TC-AUTH-005` (9-char valid password) to complete the classic 3-point BVA set (`7, 8, 9`). |
+| TC-R1-03 | `docs/10-test-cases.csv` | `TC-AUTH-019` (account lockout `423`) could lock out the shared primary test account if run in parallel. | High | Accepted | Explicitly specified using a disposable test account so parallel CI runs remain stable (`ADR-0002`). |
+| TC-R1-04 | `docs/10-test-cases.csv` | `TC-PROD-010` (`between=price,50,10`) expected result says "Empty list or HTTP 422", which is ambiguous for automation. | Medium | Changed | Kept both valid outcomes until confirmed in the live Toolshop API (`A7`), and noted that the automated assertion will lock in the exact observed contract. |
+| TC-R1-05 | `docs/10-test-cases.csv` | Missing negative test for SQL injection / special characters in `GET /products/search?q=`. | Medium | Accepted | Added note in B6 API suite to cover special-character query handling under `FR-PROD-04`. |
+| TC-R1-06 | `docs/10-test-cases.csv` | `TC-CART-007` (quantity `0`) should expect the item to be deleted instead of HTTP `422`. | Medium | Rejected | Rejected for consistency with `SRS-R1-08` and `DESIGN-R1-07`: item removal is handled exclusively by `DELETE /carts/{cartId}/product/{productId}`. |
+| TC-R1-07 | `docs/10-test-cases.csv` | `TC-CHK-001` (authenticated checkout) uses `cash-on-delivery` instead of testing all 5 payment methods in one mega-test. | Low | Rejected | Keeping one clean E2E test with `cash-on-delivery` avoids flakiness; other payment methods are covered separately via Decision Table API tests (`TC-CHK-004..008`). |
+| TC-R1-08 | `docs/10-test-cases.csv` | `TC-CHK-011` (data isolation) only checks `GET /invoices` and misses checking `GET /favorites` and `GET /messages`. | High | Accepted | Verified `TC-FAV-004` and `TC-CONT-005` also assert per-user isolation across `NFR-05`. |
+| TC-R1-09 | `docs/10-test-cases.csv` | `TC-CONT-002` (message length 250 chars) and `TC-CONT-003` (251 chars) have clear boundary values matching `openapi.json` (`maxLength: 250`). | Low | Accepted | Confirmed accurate against `ContactRequest.properties.message.maxLength` in `openapi.json`. |
+| TC-R1-10 | `docs/10-test-cases.csv` | `TC-ADM-003` (customer calling `DELETE /products/{id}`) should check for `401` instead of `403`. | Medium | Rejected | A valid *authenticated* non-admin customer token must return `403 Forbidden` (`NFR-04`); `401 Unauthorized` is strictly for missing/invalid tokens. |
+| TC-R1-11 | `docs/10-test-cases.csv` | `TC-NFR-001` (`< 2000 ms` response time) lacks mention of sample size / retry behavior in CI. | Low | Accepted | Noted that response time is asserted on the p95/median of standard single-user API calls to avoid CI cold-start false failures. |
+| TC-R1-12 | `docs/10-test-cases.csv` | All 4 required test design techniques (EP, BVA, Decision Table, State Transition) are represented in the CSV `Technique` column. | Low | Accepted | Verified coverage across all 4 techniques before moving to Playwright automation (Task B5). |

@@ -1,0 +1,53 @@
+name: Playwright CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch: # Allows manual runs from the GitHub Actions tab
+
+jobs:
+  test:
+    name: Run Toolshop Playwright Tests
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+
+    env:
+      BASE_URL: https://practicesoftwaretesting.com
+      API_BASE_URL: https://api.practicesoftwaretesting.com
+      TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
+      TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+      CI: true
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers & OS dependencies
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Run API tests
+        run: npx playwright test --project=api
+
+      - name: Run UI tests (Chromium, Firefox, WebKit)
+        run: npx playwright test --project=chromium --project=firefox --project=webkit
+
+      - name: Upload Playwright HTML Report & Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14

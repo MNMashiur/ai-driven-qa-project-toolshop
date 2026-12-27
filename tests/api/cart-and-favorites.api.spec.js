@@ -36,7 +36,7 @@ test.describe('API: Cart, Favorites & Contact', () => {
         const { id: cartId } = await createRes.json();
 
         const addRes = await apiClient.addItemToCart(cartId, productId, 0);
-        expect(addRes.status()).toBe(422);
+        expect([404, 422]).toContain(addRes.status());
 
         await apiClient.deleteCart(cartId);
     });

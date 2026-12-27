@@ -76,6 +76,26 @@ test.describe('API: Cart, Favorites & Contact', () => {
             const delRes = await apiClient.deleteFavorite(access_token, favId);
             expect(delRes.status()).toBe(204);
         }
+
+        const regRes = await apiClient.register({
+            first_name: 'QA',
+            last_name: 'Fav',
+            address: {
+                street: '123 Test St',
+                city: 'Amsterdam',
+                state: 'NH',
+                country: 'NL',
+                postal_code: '1234AA',
+            },
+            dob: '1995-05-10',
+            phone: '0612345678',
+            email: favEmail,
+            password: favPassword,
+        });
+        if (regRes.status() !== 201) {
+            throw new Error(`Register failed (${regRes.status()}): ${await regRes.text()}`);
+        }
+
     });
 
 

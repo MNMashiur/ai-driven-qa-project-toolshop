@@ -5,7 +5,7 @@ const testPassword = 'Password@123';
 
 test.describe('API: Authentication & User Management', () => {
   test.beforeAll(async ({ apiClient }) => {
-    await apiClient.register({
+    const regRes = await apiClient.register({
       first_name: 'QA',
       last_name: 'Tester',
       address: {
@@ -20,7 +20,11 @@ test.describe('API: Authentication & User Management', () => {
       email: uniqueEmail,
       password: testPassword,
     });
+    if (regRes.status() !== 201) {
+      throw new Error(`Register failed (${regRes.status()}): ${await regRes.text()}`);
+    }
   });
+
 
   test('TC-AUTH-016 @P1 FR-AUTH-04: Login returns Bearer JWT token', async ({ apiClient }) => {
     const res = await apiClient.login(uniqueEmail, testPassword);

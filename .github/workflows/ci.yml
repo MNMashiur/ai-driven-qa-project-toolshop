@@ -40,7 +40,7 @@ jobs:
         run: npx playwright test --project=api
 
       - name: Run UI tests (Chromium, Firefox, WebKit)
-        run: npx playwright test --project=chromium --project=firefox --project=webkit
+        run: npx playwright test --project=setup --project=chromium --project=firefox --project=webkit
 
       - name: Upload Playwright HTML Report & Artifacts
         if: always()

@@ -43,7 +43,7 @@ test.describe('API: Cart, Favorites & Contact', () => {
 
     test('TC-FAV-001/005 @P1 FR-FAV-01/03: Add and remove favorite with cleanup', async ({ apiClient }) => {
         const favEmail = `qa_fav_${Date.now()}@example.com`;
-        const favPassword = 'Password@123';
+        const favPassword = 'Str0ng!Password#2026';
 
         await apiClient.register({
             first_name: 'QA',

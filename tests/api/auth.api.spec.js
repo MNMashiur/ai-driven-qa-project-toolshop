@@ -1,7 +1,7 @@
 const { test, expect } = require('../../src/fixtures/testFixtures');
 
 const uniqueEmail = `qa_auth_${Date.now()}@example.com`;
-const testPassword = 'Password@123';
+const testPassword = 'Str0ng!Password#2026';
 
 test.describe('API: Authentication & User Management', () => {
   test.beforeAll(async ({ apiClient }) => {

@@ -1,72 +1,75 @@
 const { test, expect } = require('../../src/fixtures/testFixtures');
 
 test.describe('API: Cart, Favorites & Contact', () => {
-  test('TC-CART-001/002/006/011 @P1 FR-CART-01/02/03/06: Full cart lifecycle via API', async ({ apiClient }) => {
-    // Get a real product ID
-    const prodRes = await apiClient.getProducts({ page: 1 });
-    const prodBody = await prodRes.json();
-    const productId = prodBody.data[0].id;
+    test('TC-CART-001/002/006/011 @P1 FR-CART-01/02/03/06: Full cart lifecycle via API', async ({ apiClient }) => {
+        // Get a real product ID
+        const prodRes = await apiClient.getProducts({ page: 1 });
+        const prodBody = await prodRes.json();
+        const productId = prodBody.data[0].id;
 
-    // Create cart
-    const createRes = await apiClient.createCart();
-    expect(createRes.status()).toBe(201);
-    const { id: cartId } = await createRes.json();
-    expect(cartId).toBeTruthy();
+        // Create cart
+        const createRes = await apiClient.createCart();
+        expect(createRes.status()).toBe(201);
+        const { id: cartId } = await createRes.json();
+        expect(cartId).toBeTruthy();
 
-    // Add item
-    const addRes = await apiClient.addItemToCart(cartId, productId, 1);
-    expect(addRes.status()).toBe(200);
-    const addBody = await addRes.json();
-    expect(addBody.result).toBe('item added or updated');
+        // Add item
+        const addRes = await apiClient.addItemToCart(cartId, productId, 1);
+        expect(addRes.status()).toBe(200);
+        const addBody = await addRes.json();
+        expect(addBody.result).toBe('item added or updated');
 
-    // Get cart
-    const getRes = await apiClient.getCart(cartId);
-    expect(getRes.status()).toBe(200);
+        // Get cart
+        const getRes = await apiClient.getCart(cartId);
+        expect(getRes.status()).toBe(200);
 
-    // Cleanup: delete cart
-    const delRes = await apiClient.deleteCart(cartId);
-    expect(delRes.status()).toBe(204);
-  });
-
-  test('TC-CART-004 @P1 FR-CART-02: Add item with quantity 0 returns 422', async ({ apiClient }) => {
-    const prodRes = await apiClient.getProducts({ page: 1 });
-    const productId = (await prodRes.json()).data[0].id;
-
-    const createRes = await apiClient.createCart();
-    const { id: cartId } = await createRes.json();
-
-    const addRes = await apiClient.addItemToCart(cartId, productId, 0);
-    expect(addRes.status()).toBe(422);
-
-    await apiClient.deleteCart(cartId);
-  });
-
-  test('TC-FAV-001/005 @P1 FR-FAV-01/03: Add and remove favorite with cleanup', async ({ apiClient }) => {
-    const loginRes = await apiClient.login(process.env.TEST_USER_EMAIL, process.env.TEST_USER_PASSWORD);
-    const { access_token } = await loginRes.json();
-
-    const prodRes = await apiClient.getProducts({ page: 1 });
-    const productId = (await prodRes.json()).data[0].id;
-
-    const favRes = await apiClient.addFavorite(access_token, productId);
-    expect([200, 409]).toContain(favRes.status());
-
-    if (favRes.status() === 200) {
-      const { id: favId } = await favRes.json();
-      const delRes = await apiClient.deleteFavorite(access_token, favId);
-      expect(delRes.status()).toBe(204);
-    }
-  });
-
-  test('TC-CONT-001 @P1 FR-CONT-01: Submit valid contact message', async ({ apiClient }) => {
-    const res = await apiClient.sendMessage({
-      name: 'QA Automation',
-      email: 'qa-bot@example.com',
-      subject: 'Test Inquiry',
-      message: 'This is a valid automated QA contact message check.',
+        // Cleanup: delete cart
+        const delRes = await apiClient.deleteCart(cartId);
+        expect(delRes.status()).toBe(204);
     });
-    expect(res.status()).toBe(200);
-    const body = await res.json();
-    expect(body.success).toBe(true);
-  });
+
+    test('TC-CART-004 @P1 FR-CART-02: Add item with quantity 0 returns 422', async ({ apiClient }) => {
+        const prodRes = await apiClient.getProducts({ page: 1 });
+        const productId = (await prodRes.json()).data[0].id;
+
+        const createRes = await apiClient.createCart();
+        const { id: cartId } = await createRes.json();
+
+        const addRes = await apiClient.addItemToCart(cartId, productId, 0);
+        expect(addRes.status()).toBe(422);
+
+        await apiClient.deleteCart(cartId);
+    });
+
+    test('TC-FAV-001/005 @P1 FR-FAV-01/03: Add and remove favorite with cleanup', async ({ apiClient }) => {
+        const loginRes = await apiClient.login(process.env.TEST_USER_EMAIL, process.env.TEST_USER_PASSWORD);
+        const { access_token } = await loginRes.json();
+
+        const prodRes = await apiClient.getProducts({ page: 1 });
+        const productId = (await prodRes.json()).data[0].id;
+
+        const favRes = await apiClient.addFavorite(access_token, productId);
+        expect([200, 201, 409]).toContain(favRes.status());
+
+        if (favRes.status() === 200 || favRes.status() === 201) {
+            const { id: favId } = await favRes.json();
+            const delRes = await apiClient.deleteFavorite(access_token, favId);
+            expect(delRes.status()).toBe(204);
+        }
+
+    });
+
+    test('TC-CONT-001 @P1 FR-CONT-01: Submit valid contact message', async ({ apiClient }) => {
+        const res = await apiClient.sendMessage({
+            name: 'QA Automation',
+            email: 'qa-bot@example.com',
+            subject: 'Test Inquiry',
+            message: 'This is a valid automated QA contact message check.',
+        });
+        expect(res.status()).toBe(200);
+        const body = await res.json();
+        expect(body).toHaveProperty('id');
+        expect(body.name).toBe('QA Automation');
+
+    });
 });

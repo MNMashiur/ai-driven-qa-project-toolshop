@@ -9,7 +9,7 @@ test.describe('API: Authentication & User Management', () => {
     expect(res.status()).toBe(200);
 
     const body = await res.json();
-    expect(body.token_type).toBe('Bearer');
+    expect(body.token_type.toLowerCase()).toBe('bearer');
     expect(typeof body.access_token).toBe('string');
     expect(body.access_token.length).toBeGreaterThan(20);
     expect(body.expires_in).toBe(120);

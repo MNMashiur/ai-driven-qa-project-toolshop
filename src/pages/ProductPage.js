@@ -8,7 +8,7 @@ class ProductPage {
     this.qtyInput = page.locator('[data-test="quantity"]');
     this.addToCartBtn = page.locator('[data-test="add-to-cart"]');
     this.addToFavoritesBtn = page.locator('[data-test="add-to-favorites"]');
-    this.toastMessage = page.locator('.toast-message, #toast-container');
+    this.toastMessage = page.locator('.toast-message').first();
   }
 
   async addToCart() {

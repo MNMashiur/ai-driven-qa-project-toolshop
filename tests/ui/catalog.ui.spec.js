@@ -12,9 +12,7 @@ test.describe('UI: Product Catalog, Search & Accessibility', () => {
   test('TC-PROD-009 @P1 FR-PROD-04: Search displays matching products', async ({ homePage }) => {
     await homePage.goto();
     await homePage.searchProduct('hammer');
-    await expect(homePage.productCards.first()).toBeVisible();
-    const firstCardText = await homePage.productCards.first().innerText();
-    expect(firstCardText.toLowerCase()).toContain('hammer');
+   await expect(homePage.productCards.first()).toContainText(/hammer/i);
   });
 
   test('TC-PROD-011 @P1 FR-PROD-05: User can open product details page', async ({ homePage, productPage }) => {

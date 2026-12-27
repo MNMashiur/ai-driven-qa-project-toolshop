@@ -29,27 +29,27 @@ module.exports = defineConfig({
       testMatch: /tests\/ui\/.*\.spec\.js/,
       use: {
         ...devices['Desktop Chrome'],
-        storageState: 'playwright/.auth/user.json',
+        // storageState: 'playwright/.auth/user.json',
       },
-      dependencies: ['setup'],
+      // dependencies: ['setup'],
     },
     {
       name: 'firefox',
       testMatch: /tests\/ui\/.*\.spec\.js/,
       use: {
         ...devices['Desktop Firefox'],
-        storageState: 'playwright/.auth/user.json',
+        // storageState: 'playwright/.auth/user.json',
       },
-      dependencies: ['setup'],
+      // dependencies: ['setup'],
     },
     {
       name: 'webkit',
       testMatch: /tests\/ui\/.*\.spec\.js/,
       use: {
         ...devices['Desktop Safari'],
-        storageState: 'playwright/.auth/user.json',
+        // storageState: 'playwright/.auth/user.json',
       },
-      dependencies: ['setup'],
+      // dependencies: ['setup'],
     },
   ],
 });

@@ -42,7 +42,27 @@ test.describe('API: Cart, Favorites & Contact', () => {
     });
 
     test('TC-FAV-001/005 @P1 FR-FAV-01/03: Add and remove favorite with cleanup', async ({ apiClient }) => {
-        const loginRes = await apiClient.login(process.env.TEST_USER_EMAIL, process.env.TEST_USER_PASSWORD);
+        const favEmail = `qa_fav_${Date.now()}@example.com`;
+        const favPassword = 'Password@123';
+
+        await apiClient.register({
+            first_name: 'QA',
+            last_name: 'Fav',
+            address: {
+                street: '123 Test St',
+                city: 'Amsterdam',
+                state: 'NH',
+                country: 'NL',
+                postal_code: '1234AA',
+            },
+            dob: '1995-05-10',
+            phone: '0612345678',
+            email: favEmail,
+            password: favPassword,
+        });
+
+        const loginRes = await apiClient.login(favEmail, favPassword);
+        expect(loginRes.status()).toBe(200);
         const { access_token } = await loginRes.json();
 
         const prodRes = await apiClient.getProducts({ page: 1 });
@@ -56,8 +76,8 @@ test.describe('API: Cart, Favorites & Contact', () => {
             const delRes = await apiClient.deleteFavorite(access_token, favId);
             expect(delRes.status()).toBe(204);
         }
-
     });
+
 
     test('TC-CONT-001 @P1 FR-CONT-01: Submit valid contact message', async ({ apiClient }) => {
         const res = await apiClient.sendMessage({
